@@ -1,0 +1,20 @@
+Skill Creator Pro
+Copyright 2026 Conradgui
+
+This product includes modified material from OpenAI's Skill Creator:
+https://github.com/openai/skills/tree/4ab6e0fd99c6667163bc34173e3ed3a3fed75ebc/skills/.system/skill-creator
+
+The original material is licensed under the Apache License, Version 2.0.
+Files derived from that material carry a modification notice. Skill Creator Pro adds substantial
+workflow design, validation, linting, portability, and forward-testing changes.
+
+The design is also informed by Matt Pocock's public skills repository:
+https://github.com/mattpocock/skills/tree/66898f60e8c744e269f8ce06c2b2b99ce7660d5f
+
+Matt Pocock's repository is licensed under the MIT License, Copyright (c) 2026 Matt Pocock.
+Skill Creator Pro does not redistribute that skill collection. It independently applies patterns
+observed in the public repository and links to a separately documented evidence study:
+https://github.com/Conradgui/matt-pocock-inspired-skill-writing
+
+Skill Creator Pro is independently maintained. OpenAI and Matt Pocock do not maintain or endorse
+this project. “Pro” does not denote an official or paid OpenAI edition.

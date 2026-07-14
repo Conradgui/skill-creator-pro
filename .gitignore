@@ -1,0 +1,11 @@
+.DS_Store
+Thumbs.db
+*.log
+__pycache__/
+*.py[cod]
+.agents/
+skills-lock.json
+.tmp/
+.pytest_cache/
+.idea/
+.vscode/

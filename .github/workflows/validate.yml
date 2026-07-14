@@ -1,0 +1,43 @@
+name: Validate Skill Creator Pro
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  validate:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        python-version: ["3.12"]
+    runs-on: ${{ matrix.os }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Compile scripts
+        run: python -m compileall -q skills/skill-creator-pro/scripts
+
+      - name: Validate skill structure
+        run: python skills/skill-creator-pro/scripts/quick_validate.py skills/skill-creator-pro
+
+      - name: Run strict quality lint
+        run: python skills/skill-creator-pro/scripts/quality_lint.py skills/skill-creator-pro --strict
+
+      - name: Smoke-test skill initialization
+        shell: bash
+        run: |
+          python skills/skill-creator-pro/scripts/init_skill.py ci-fixture \
+            --path .tmp \
+            --resources scripts,references \
+            --implicit-invocation false \
+            --interface 'display_name=CI Fixture' \
+            --interface 'short_description=Validate the generated CI fixture skill' \
+            --interface 'default_prompt=Use $ci-fixture to validate this generated skill.'
+          test -f .tmp/ci-fixture/SKILL.md
+          test -f .tmp/ci-fixture/agents/openai.yaml
