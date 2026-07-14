@@ -29,6 +29,9 @@ jobs:
       - name: Run strict quality lint
         run: python skills/skill-creator-pro/scripts/quality_lint.py skills/skill-creator-pro --strict
 
+      - name: Run validator regression tests
+        run: python -m unittest discover -s tests -v
+
       - name: Smoke-test skill initialization
         shell: bash
         run: |

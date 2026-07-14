@@ -30,6 +30,24 @@ def split_body(content):
     return content[match.end() :] if match else content
 
 
+def mask_fenced_code(lines):
+    """Blank fenced-code content while preserving line positions."""
+    masked = []
+    fence_character = None
+    for line in lines:
+        marker = re.match(r"^\s*(`{3,}|~{3,})", line)
+        if marker:
+            character = marker.group(1)[0]
+            if fence_character is None:
+                fence_character = character
+            elif character == fence_character:
+                fence_character = None
+            masked.append("")
+            continue
+        masked.append("" if fence_character is not None else line)
+    return masked
+
+
 def add_line_warning(warnings, line_number, message):
     warnings.append(f"line {line_number}: {message}")
 
@@ -149,13 +167,14 @@ def lint_skill(skill_path):
 
     content = skill_md.read_text(encoding="utf-8").lstrip("\ufeff")
     body = split_body(content)
-    lines = body.splitlines()
+    lines = mask_fenced_code(body.splitlines())
+    visible_body = "\n".join(lines)
     warnings = []
 
     lint_vague_language(lines, warnings)
     lint_negation(lines, warnings)
     lint_step_completion(lines, warnings)
-    lint_duplicate_paragraphs(body, warnings)
+    lint_duplicate_paragraphs(visible_body, warnings)
     lint_context_pointers(lines, warnings)
     lint_script_portability(skill_path, warnings)
 

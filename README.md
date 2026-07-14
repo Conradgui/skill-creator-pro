@@ -152,12 +152,15 @@ explicit replace-or-delete placeholders rather than permanent tutorial sediment.
 - skill and folder naming;
 - TODO residue;
 - a 500-line diagnostic boundary;
-- local Markdown links and path escape;
+- live local Markdown links and path escape, excluding fenced examples;
 - `agents/openai.yaml` structure and UI metadata;
 - `short_description` length;
 - explicit invocation policy;
 - default-prompt references;
 - YAML block scalars, including `>-` and `|-`.
+
+Repository regression tests lock down fenced-code handling, real broken-link detection, YAML chomping
+markers, and lint isolation.
 
 ### 8. Judgment-oriented quality lint
 

@@ -13,3 +13,4 @@ All notable changes to this project will be documented in this file.
 - Expanded structural validation and added strict heuristic quality lint.
 - Added cross-platform guidance and realistic forward-test coverage.
 - Calibrated the tooling against three public, independently developed skill repositories.
+- Added validator regression tests and excluded fenced examples from live-link and prose linting.

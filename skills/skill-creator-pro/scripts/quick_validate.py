@@ -24,6 +24,24 @@ GENERATED_PLACEHOLDERS = (
 )
 
 
+def mask_fenced_code(text):
+    """Blank fenced-code content while preserving line positions."""
+    masked = []
+    fence_character = None
+    for line in text.splitlines():
+        marker = re.match(r"^\s*(`{3,}|~{3,})", line)
+        if marker:
+            character = marker.group(1)[0]
+            if fence_character is None:
+                fence_character = character
+            elif character == fence_character:
+                fence_character = None
+            masked.append("")
+            continue
+        masked.append("" if fence_character is not None else line)
+    return "\n".join(masked)
+
+
 def parse_openai_config(path, errors):
     try:
         value = parse_openai_yaml(path.read_text(encoding="utf-8"))
@@ -117,7 +135,8 @@ def validate_body(content, body, errors):
 
 
 def validate_local_links(skill_path, body, errors):
-    for match in re.finditer(r"\[[^\]]+\]\(([^)]+)\)", body):
+    visible_body = mask_fenced_code(body)
+    for match in re.finditer(r"\[[^\]]+\]\(([^)]+)\)", visible_body):
         source_target = match.group(1).strip()
         wrapped = source_target.startswith("<") and source_target.endswith(">")
         raw_target = source_target.strip("<>")
@@ -215,6 +234,10 @@ def validate_skill(skill_path):
     skill_name = ""
     if frontmatter is not None:
         skill_name = validate_frontmatter(frontmatter, errors)
+        if skill_name and skill_path.name != skill_name:
+            errors.append(
+                f"skill folder '{skill_path.name}' must match frontmatter name '{skill_name}'"
+            )
     if content is not None and body is not None:
         validate_body(content, body, errors)
         validate_local_links(skill_path, body, errors)

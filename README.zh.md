@@ -140,12 +140,14 @@ Outcome → consequential step → observable Done when → next step
 - Skill 与文件夹命名；
 - 遗留 TODO；
 - 500 行诊断边界；
-- 本地 Markdown 链接和路径逃逸；
+- 实际本地 Markdown 链接和路径逃逸，并排除 fenced 示例；
 - `agents/openai.yaml` 结构与 UI 元数据；
 - `short_description` 长度；
 - 显式调用 policy；
 - default prompt 引用；
 - 包括 `>-` 与 `|-` 在内的 YAML block scalar。
+
+仓库回归测试固定覆盖 fenced code 处理、真实断链检测、YAML chomping marker 与 lint 隔离。
 
 ### 8. 面向判断的质量 lint
 
