@@ -2,26 +2,34 @@
 
 [简体中文](./REAL_WORLD_EVALUATION.zh.md)
 
-Skill Creator Pro was used as an audit and validation tool against three independently developed,
-public skill repositories:
+Three independently developed, public skill repositories were used as design studies while Skill
+Creator Pro was built:
 
 1. [`Conradgui/immersive-motion-ui-skill`](https://github.com/Conradgui/immersive-motion-ui-skill)
 2. [`Conradgui/project-verifier-skill`](https://github.com/Conradgui/project-verifier-skill)
 3. [`Conradgui/Academic-Paper-Review-Skill`](https://github.com/Conradgui/Academic-Paper-Review-Skill),
    containing `paper-review` and `latex-paper-review`
 
-The source repositories remained unmodified. They served two purposes: evaluate the skills and
-calibrate the evaluator. When a valid skill exposed a false positive, Skill Creator Pro was fixed
-before the result was recorded.
+The source repositories remained unmodified. They served two purposes: expose architecture and
+quality-control patterns that only became visible through iteration, and calibrate the Creator Pro
+tooling against realistic artifacts. This research use does not make Creator Pro a general
+existing-skill reviewer; that responsibility belongs to the planned Skill Review.
+
+The author confirms that these projects were not designed with every mechanism upfront. Their
+strongest structures emerged through repeated implementation, failure, review, and hardening. The
+primary analysis therefore asks **what invariant did iteration make explicit?** Platform findings
+remain secondary unless they change the skill's claimed behavior.
 
 ## Summary
 
-| Skill | Structural validation | Quality signal | Repository tests | Main conclusion |
-|---|---|---|---|---|
-| `immersive-motion-ui` | Pass | Aggregated review of 27 hard prohibitions; one Node path portability risk | Capability manifest pass; data-ui 15/15 pass; Library fallback pass | Modular routing and fallback were strong; Windows file-URL conversion was a real defect |
-| `project-verifier` | Pass | One aggregated Chinese hard-prohibition signal | 10/10 static core contracts pass; broad suite blocked by runtime assumptions | State dimensions and authorization were mature; platform support needed an explicit contract |
-| `paper-review` | One failure | Aggregated review of 34 hard prohibitions; 337-line main file | 28/28 static contracts pass; proofing 10/10 under UTF-8 | One Codex UI string exceeded its limit by one character; mode and invariant design were strong |
-| `latex-paper-review` | Pass | Aggregated review of 12 hard prohibitions | Covered by the same academic suite | Specialized triggering and technical-review boundaries were clear |
+| Skill system | Architecture made explicit through iteration | Quality-control invariant | Creation lesson adopted by Creator Pro |
+|---|---|---|---|
+| `immersive-motion-ui` | Capability graph, Core/optional-Library layers, audit/redesign modes | Every capability declares fallback and verifier ownership; evidence uses exact outcome tokens | Offer machine-readable capability contracts only when modular routing outgrows prose |
+| `project-verifier` | Four-stage control plane, authorization envelope, separate state dimensions | Preflight has no live side effects; approval binds source revision and material limits; claims depend on evidence scope | Model progress, outcome, execution scope, and claim eligibility separately in high-risk skills |
+| `paper-review` and `latex-paper-review` | Mode router, scientific/textual axes, evaluator/executor split, format adapters | Editing protects an immutable ledger; delta review preserves IDs; blind evaluation tests transfer | Separate review from mutation, protect invariants, and preserve traceability when rechecking |
+
+Structural checks and platform findings were still recorded, but they do not outrank the architecture
+that made the skills reliable.
 
 ## Calibration fixes made to Skill Creator Pro
 
@@ -50,7 +58,7 @@ actual defect.
 
 ## Immersive Motion UI
 
-### Strong design observed
+### Architecture that emerged
 
 - `capability-manifest.json` makes module status, triggers, references, dependencies, fallback, and
   verifier contracts machine-checkable.
@@ -67,7 +75,7 @@ actual defect.
 - UI audit fixture: `PASS_WITH_FINDINGS` with one P2 pure-black/white finding.
 - Library query: returned `LIBRARY_NOT_FOUND` and correctly degraded to Core-only behavior.
 
-### Defect found
+### Secondary portability finding
 
 Sixteen Node files used:
 
@@ -88,7 +96,7 @@ reports this pattern precisely when it appears inside a skill.
 
 ## Project Verifier
 
-### Strong design observed
+### Architecture that emerged
 
 - A roughly 30-line `SKILL.md` holds the stable contract while four workflow files carry staged
   detail—a strong progressive-disclosure design.
@@ -114,7 +122,7 @@ maintainer runtime or call Python through `sys.executable` and provide a Windows
 
 ## Academic Paper Review
 
-### Strong design observed
+### Architecture that emerged
 
 - Scientific Review and Text Quality Review are distinct tracks; polishing cannot overwrite
   scientific judgment.
@@ -156,6 +164,47 @@ maintainer runtime or call Python through `sys.executable` and provide a Windows
 5. Platform support is part of the behavior contract: use `fileURLToPath`, `sys.executable`, explicit
    UTF-8, and tested or declared symlink/Bash assumptions.
 6. Quality lint must aggregate repetitive signals so actionable defects remain visible.
+
+## Evolution lessons reserved for Skill Review
+
+The field studies also define what the future Skill Review must do differently from Creator Pro:
+
+1. Read changelogs, project records, manifests, test history, and archived designs before judging a
+   mature snapshot.
+2. Treat a control plane, ledger, stable token, or adapter as a possible learned safeguard, then find
+   the failure or requirement that made it necessary.
+3. Distinguish that invariant from sediment: duplicate guidance, superseded modes, stale adapters,
+   and tests that no longer enforce the current contract.
+4. Name architecture that exists implicitly instead of claiming it was planned from the start.
+5. Rank findings by behavior and quality impact: contract, ownership, state, gates, evidence, and
+   traceability before incidental platform mechanics.
+6. Keep review read-only until the user authorizes an improvement patch, then regress against the
+   historical failure that justified the change.
+
+Creator Pro uses these studies to create better new skills. Skill Review will use their evolution to
+understand and improve existing ones.
+
+## Release-engineering case study: Skill Creator Pro
+
+Creator Pro's own publication became the first complete release-engineering fixture:
+
+- the derivative was renamed from `skill-creator` to `skill-creator-pro` so the bundled OpenAI skill
+  could be restored and both identities could coexist;
+- runtime files were isolated under `skills/skill-creator-pro`, while README, translations, tests,
+  evaluation evidence, changelog, and contribution policy stayed outside the installable artifact;
+- Apache-2.0 was preserved, source revisions were pinned, modified files were marked, and a `NOTICE`
+  separated code derivation from methodological inspiration;
+- English remained the runtime source of truth and Chinese documentation mirrored the human-facing
+  structure;
+- Windows and Linux CI ran structural validation, strict lint, regression tests, script compilation,
+  and scaffold smoke tests;
+- both the Codex installer and `npx skills` discovered the public remote as exactly one skill;
+- source, global installation, and installer-local copies were compared by hash;
+- a fenced-code false positive found during coexistence testing became a regression test before the
+  release was considered current.
+
+The canonical runtime procedure is
+[Skill Release Engineering](../skills/skill-creator-pro/references/release-engineering.md).
 
 ## Evidence limits
 

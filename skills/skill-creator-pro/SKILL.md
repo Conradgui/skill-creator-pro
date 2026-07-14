@@ -1,8 +1,8 @@
 ---
 name: skill-creator-pro
-description: Engineer, update, audit, and validate production-ready Codex skills. Use when Codex needs to turn a repeated workflow into a skill, harden an existing SKILL.md, diagnose unreliable invocation or execution, organize scripts/references/assets, or forward-test skill behavior.
+description: Design, build, validate, and publish production-ready Codex skills. Use when Codex needs to turn a repeated workflow or new capability into a new skill, organize its scripts/references/assets, forward-test it before first release, or package it as an installable repository.
 metadata:
-  short-description: Engineer or harden a Codex skill
+  short-description: Engineer and release a new Codex skill
 ---
 
 <!-- Modified from OpenAI's Skill Creator in 2026; see the repository NOTICE. -->
@@ -51,9 +51,10 @@ Capture working notes for:
 - **Success evidence**: what the agent can observe to prove the run worked
 - **Failure behavior**: where the run must stop, fall back, or ask for authority
 
-For an existing skill, inspect its full folder and any caller/router that points to it. Preserve
-intentional behavior unless the request changes it. Use representative current outputs or traces as
-a baseline when available.
+If the request starts from an existing skill and asks why it misfires, what quality problems it has,
+or how to improve it in place, route the task to the existing-skill review workflow (`Skill Review`).
+Use this skill on existing material only when the user is deliberately forking or rebuilding it as a
+new skill identity; inspect the upstream skill as source evidence for the new behavior contract.
 
 **Done when:** every distinct trigger branch has at least one concrete example, and success or
 failure is observable for each branch.
@@ -155,7 +156,7 @@ with the action to take instead.
 **Done when:** another agent can follow every branch without inventing the order, stopping rule,
 authority, or evidence standard.
 
-### 5. Build or update the skill
+### 5. Build the skill
 
 For a new skill, initialize it with:
 
@@ -187,8 +188,8 @@ scripts/generate_openai_yaml.py <skill-folder> \
   [--implicit-invocation true|false]
 ```
 
-Preserve unrelated user changes during updates. Keep only files that directly support agent
-execution; process notes and user documentation belong outside the skill folder.
+Preserve unrelated user changes in the working repository. Keep only files that directly support
+agent execution; process notes and user documentation belong outside the skill folder.
 
 **Done when:** the folder contains the smallest complete implementation of the behavior contract,
 all referenced resources exist, and UI metadata matches the finished skill.
@@ -245,7 +246,7 @@ or previously unreliable skill needs realistic forward tests covering:
 - the common happy path
 - at least one materially different branch
 - a missing-input or blocked-permission path
-- the original regression when updating a broken skill
+- any pre-release regression already observed during the current build
 
 When independent agents or fresh threads are available, give them the skill and raw task artifacts
 with only task-local context. Keep the expected answer, suspected flaw, and intended fix out of the
@@ -258,7 +259,18 @@ system.
 **Done when:** representative runs follow the intended process without hidden coaching, failures
 stop at the right gate, and the observed artifacts satisfy the behavior contract.
 
-### 9. Hand off the result
+### 9. Package and release when requested
+
+When the user asks to share, package, install, or publish the skill, read
+[references/release-engineering.md](references/release-engineering.md) before creating a remote
+repository or release. Treat identity, attribution, repository boundaries, CI, installation, and
+remote metadata as one release contract. Run its gates against the published artifact, and preserve
+the upstream skill when a renamed derivative must coexist with a bundled or system skill.
+
+**Done when:** the repository is clean, attribution and version state are explicit, remote CI passes,
+remote installation succeeds, and users can distinguish the skill from upstream and neighboring skills.
+
+### 10. Hand off the result
 
 Report the behavior that changed, the files created or updated, validation commands and outcomes,
 and any residual risk. Distinguish structural validation from behavioral evidence.
@@ -268,7 +280,7 @@ was actually tested.
 
 ## Quality model
 
-Diagnose unreliable skills with these failure modes:
+Use these failure modes while authoring the current skill:
 
 - **Misfire**: description branches are missing, duplicated, or too broad.
 - **Premature completion**: a step has a vague finish line and later steps pull attention forward.
@@ -281,6 +293,8 @@ Diagnose unreliable skills with these failure modes:
 - **Sprawl**: live content is too large for the main workflow to stay legible.
 - **Negation rebound**: the forbidden behavior is more prominent than the desired behavior.
 - **Negative-space drift**: an unstated consequential decision silently falls back to model priors.
+- **Release drift**: the runtime folder works locally while repository identity, documentation,
+  attribution, CI, remote installation, or the installed copy no longer matches it.
 
 Fix the earliest causal failure. For example, sharpen a completion criterion before splitting a
 workflow, and strengthen a context pointer before inlining a large reference.

@@ -1,5 +1,5 @@
 # Modified from OpenAI's Skill Creator in 2026; see the repository NOTICE.
 interface:
   display_name: "Skill Creator Pro"
-  short_description: "Engineer predictable, validated Codex skills"
-  default_prompt: "Use $skill-creator-pro to create or revise a production-ready Codex skill."
+  short_description: "Engineer and release new Codex skills"
+  default_prompt: "Use $skill-creator-pro to turn this workflow into a production-ready, installable Codex skill."

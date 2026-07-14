@@ -4,7 +4,7 @@
 
 [English](./README.md) | 简体中文
 
-Skill Creator Pro 是一套行为优先、面向 Codex 的 Agent Skill 创建、更新、审计与验证工具。它基于
+Skill Creator Pro 是一套行为优先、面向 Codex 的新 Agent Skill 设计、构建、验证与发布工具。它基于
 [OpenAI Skill Creator](https://github.com/openai/skills/tree/main/skills/.system/skill-creator)
 进行扩展，加入明确的行为契约、可观察流程门槛、集合级架构、质量 lint、可移植性检查和真实前向测试。
 
@@ -26,8 +26,25 @@ Skill Creator Pro 是一套行为优先、面向 Codex 的 Agent Skill 创建、
 | 自动化主要做结构验证 | YAML 有效仍可能包含 TODO、弱指针、重复或平台陷阱 | 同时提供确定性结构检查和需要判断的质量 lint |
 | 推荐前向测试，但没有固定最低覆盖 | happy-path 演示可能掩盖 trigger、权限和回归问题 | 在风险需要时覆盖触发、near miss、替代分支、输入受阻和历史回归 |
 | 平台行为留给具体实现 | POSIX 假设、路径转换、编码或符号链接权限会伪装成 Skill 失败 | 把声明支持的运行时作为行为契约的一部分 |
+| 没有端到端发布分支 | 本地有效的 Skill 仍可能带着过时身份、缺失署名、失败 CI 或未测试 installer 发布 | 把仓库打包和首次发布变成可观察工程门槛 |
 
 目标不是让每个 Skill 都变大，而是让每个重要选择都有意识，让每个完成声明都能被观察。
+
+## 边界：Skill Creator Pro 与 Skill Review
+
+Skill Creator Pro 有意只负责**新 Skill 生命周期**。计划中的 `Skill Review` 负责**既有 Skill 生命周期**。
+
+| 边界 | Skill Creator Pro | Skill Review |
+|---|---|---|
+| 起点 | 重复工作流、新能力，或有意在新身份下 fork/rebuild | 已存在并拥有真实使用、历史、测试和已观察失败的 Skill |
+| 核心问题 | 这个新 Skill 应实现什么行为契约，又应如何发行？ | 这个既有 Skill 为什么这样运行，哪些设计可靠，哪些应改变？ |
+| 核心产物 | 新的、经过验证与前向测试、可安装的 Skill 及其首次发行 | 有证据支撑的 review、架构模型，以及获授权后的改进补丁 |
+| 默认修改方式 | 构建新的工件 | 先只读 review；只有获得明确授权才编辑 |
+| 演化历史 | 仅在 rebuild 或 fork 时作为来源证据 | 区分已学习不变量与意外沉积的必需证据 |
+| 发布归属 | 正在创建 Skill 的首次打包与发布 | 审计既有项目的 release drift；把 rebuild 或新发行契约交给 Creator Pro |
+
+如果请求以“为什么这个既有 Skill 会误触发？”或“如何改进这个既有 Skill？”开始，应使用 Skill Review。
+Creator Pro 可以修复自己在发布前循环中发现的缺陷，但这不会让它成为通用既有 Skill reviewer。
 
 ## 从 vibe prompting 到 Skill engineering
 
@@ -176,20 +193,40 @@ Outcome → consequential step → observable Done when → next step
 
 新评估者只会收到原始工件和任务局部上下文，不会看到预期答案或计划中的修复。
 
-## 真实仓库评估
+### 10. 发布工程
 
-Skill Creator Pro 已对三个独立开发的 Skill 仓库进行测试，测试过程中把源仓库视为只读对象。
+当用户要求发布时，Creator Pro 会把发行视为 Skill 契约的一部分：
 
-| 仓库 | 评估确认的优点 | 发现的问题 |
-|---|---|---|
-| [`immersive-motion-ui-skill`](https://github.com/Conradgui/immersive-motion-ui-skill) | Capability manifest、Core/Library fallback、证据状态合同和 audit/redesign 边界设计良好 | 16 个 Node 文件使用了 Windows 不安全的 `new URL(..., import.meta.url).pathname` 路径转换 |
-| [`project-verifier-skill`](https://github.com/Conradgui/project-verifier-skill) | 四阶段披露、授权 envelope、preflight 和分离状态维度较成熟 | 完整测试套件偏向 POSIX：`bash` 与 `python3` 假设阻止其在 Windows 上广泛执行 |
-| [`Academic-Paper-Review-Skill`](https://github.com/Conradgui/Academic-Paper-Review-Skill) | Review/edit 模式分离、immutable ledger、稳定 finding ID 和输出合同较成熟 | 一个 `short_description` 为 65 字符；同时暴露 UTF-8 与无特权 Windows 符号链接边界 |
+- 同步 Skill、文件夹、UI、仓库、router 与 installer 身份；
+- 分开精确运行时工件、人类文档与测试 workbench；
+- 保留上游许可证，并标记衍生文件修改；
+- 运行时只使用一个事实源语言，人类翻译不得引入新规则；
+- 运行结构、mechanics、behavior、documentation、license 与受支持平台 CI 门槛；
+- 只有获得授权才创建远端，并等待远端 CI；
+- 从公开远端重新 clone 和安装，确认只发现预期 Skill，并比较安装内容与来源身份；
+- 当重命名衍生 Skill 必须与 upstream/system Skill 共存时，保留上游版本。
 
-测试也反向修正了 Skill Creator Pro：增加 YAML block scalar、聚合否定语言警告，并改进中文上下文指针识别。
-无法从真实 Skill 中学习的质量工具，只是一个样式检查器。
+规范工作流见 [Skill Release Engineering](./skills/skill-creator-pro/references/release-engineering.md)。
 
-命令、证据、限制与详细发现见[真实仓库评估](./docs/REAL_WORLD_EVALUATION.zh.md)。
+## 来自持续迭代 Skill 的设计研究
+
+在构建 Creator Pro 的过程中，我们把三个独立开发的 Skill 仓库作为设计研究对象。作者确认，这些架构来自
+不断迭代，而不是一开始就完成了全部顶层设计。因此，演化过程而非偶发平台缺陷才是最有价值的证据。
+
+| 仓库 | 逐步形成的架构 | 被显式化的质量控制 | Creator Pro 学到的内容 |
+|---|---|---|---|
+| [`immersive-motion-ui-skill`](https://github.com/Conradgui/immersive-motion-ui-skill) | Capability graph、Core/optional-Library 分层和 audit/redesign 模式 | 机器验证 manifest、显式 fallback、verifier 归属与证据状态 token | 当文字路由无法继续扩展时，大型模块 Skill 需要可检查 capability contract |
+| [`project-verifier-skill`](https://github.com/Conradgui/project-verifier-skill) | 四阶段 control plane、authorization envelope 与分离状态维度 | 无副作用 preflight、绑定 source revision 的授权、receipt 与 claim eligibility | 高风险 Skill 不能把 progress、evidence outcome、execution scope 与可声明内容压缩到一个 status |
+| [`Academic-Paper-Review-Skill`](https://github.com/Conradgui/Academic-Paper-Review-Skill) | Mode router、科学/文本判断轴、executor/evaluator 边界与格式 adapter | Immutable content ledger、稳定 finding ID、精确 status token、blind evaluation 与前向测试记录 | 同时判断和重写工件的 Skill 需要显式模式、受保护不变量与可追踪复查 |
+
+共同结论是演化性的：复杂架构往往在真实失败暴露某个不变量后才出现。Creator Pro 因此支持增量构建与证据门槛；
+未来 Skill Review 则负责先重建既有 Skill 的演化过程，再提出删除或重构建议。
+
+Windows file-URL 转换、POSIX-first runner、UTF-8 边界和 symlink 权限仍是有用的次级证据，但不是架构主结论。
+这些研究也反向修正了 Creator Pro：加入 YAML block scalar、聚合重复否定语言警告、识别中文指针，并从实际
+链接 lint 中排除 fenced 示例。
+
+架构、演化、命令、次级平台证据与限制见[真实仓库评估](./docs/REAL_WORLD_EVALUATION.zh.md)。
 
 ## 安装
 
@@ -225,21 +262,22 @@ https://github.com/Conradgui/skill-creator-pro/tree/main/skills/skill-creator-pr
 Use $skill-creator-pro to turn this repeated workflow into a production-ready Codex skill.
 ```
 
-审计现有 Skill：
+打包并发布新 Skill：
 
 ```text
-Use $skill-creator-pro to audit this skill's invocation, control flow, resources, validation, and
-forward-test coverage. Preserve intentional behavior.
+Use $skill-creator-pro to package the skill we just built as an installable public repository, run
+the release gates, publish it, and verify remote installation.
 ```
 
-诊断不可靠行为：
+有意把既有工作流重建为新的 Skill 身份：
 
 ```text
-Use $skill-creator-pro to determine why this skill misfires or stops early, then implement and test
-the smallest behavior-changing fix.
+Use $skill-creator-pro to treat this existing workflow as source evidence for a new skill. Preserve
+named invariants, define a new behavior contract, and release it under a non-conflicting identity.
 ```
 
-除非当前 Codex 配置覆盖该 policy，否则它会对合适的创建、更新、审计和验证请求进行隐式调用。
+对既有 Skill 进行原地审计或改进时，请使用计划中的 Skill Review。除非当前 Codex 配置覆盖该 policy，
+Creator Pro 会对合适的新 Skill 创建与首次发行请求进行隐式调用。
 
 ## 仓库结构
 
@@ -252,13 +290,16 @@ skill-creator-pro/
 ├── docs/
 │   ├── REAL_WORLD_EVALUATION.md
 │   └── REAL_WORLD_EVALUATION.zh.md
+├── tests/
+│   └── test_validator_regressions.py
 └── skills/
     └── skill-creator-pro/
         ├── SKILL.md
         ├── agents/openai.yaml
         ├── references/
         │   ├── openai_yaml.md
-        │   └── predictable-skill-design.md
+        │   ├── predictable-skill-design.md
+        │   └── release-engineering.md
         └── scripts/
             ├── init_skill.py
             ├── generate_openai_yaml.py

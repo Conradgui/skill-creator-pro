@@ -4,8 +4,8 @@
 
 English | [简体中文](./README.zh.md)
 
-Skill Creator Pro is a behavior-first, Codex-native toolkit for creating, updating, auditing, and
-validating agent skills. It extends
+Skill Creator Pro is a behavior-first, Codex-native toolkit for designing, building, validating,
+and publishing new agent skills. It extends
 [OpenAI's Skill Creator](https://github.com/openai/skills/tree/main/skills/.system/skill-creator)
 with explicit behavior contracts, observable workflow gates, collection-level architecture,
 quality linting, portability checks, and realistic forward testing.
@@ -30,9 +30,28 @@ several places where a more explicit engineering contract was useful:
 | Structural validation as the primary automated check | Valid YAML can still contain TODOs, weak pointers, duplication, or platform traps | Add deterministic structural checks plus judgment-oriented quality lint |
 | Forward testing recommended without a fixed coverage floor | A happy-path demo can hide trigger, permission, and regression failures | Require trigger, near-miss, alternate branch, blocked-input, and regression coverage when risk warrants it |
 | Platform behavior left to the implementation | POSIX assumptions, path conversion, encoding, or symlink permissions can masquerade as skill failure | Treat claimed runtime support as part of the behavior contract |
+| No end-to-end publication branch | A locally valid skill can ship with stale identity, missing attribution, broken CI, or an untested installer | Treat repository packaging and first release as observable engineering gates |
 
 The goal is not to make every skill large. It is to make every consequential choice deliberate and
 every completion claim observable.
+
+## Scope: Skill Creator Pro vs. Skill Review
+
+Skill Creator Pro deliberately owns only the **new-skill lifecycle**. The planned `Skill Review`
+owns the **existing-skill lifecycle**.
+
+| Boundary | Skill Creator Pro | Skill Review |
+|---|---|---|
+| Starting point | A repeated workflow, new capability, or deliberate fork/rebuild under a new identity | An existing skill with real usage, history, tests, and observed failures |
+| Primary question | What behavior contract should this new skill implement and how will it ship? | Why does this existing skill behave as it does, what is sound, and what should change? |
+| Primary output | A new validated, forward-tested, installable skill and its first release | An evidence-backed review, architecture model, and optional authorized improvement patch |
+| Mutation default | Build the new artifact | Read-only review first; edit only with explicit authority |
+| Evolution history | Source evidence only when rebuilding or forking | Required evidence for separating learned invariants from accidental sediment |
+| Release ownership | Initial packaging and publication of the skill being created | Audit release drift in an existing project; hand a rebuild or new release contract to Creator Pro |
+
+If the request begins with “why does this existing skill misfire?” or “how should this existing skill
+be improved?”, use Skill Review. Creator Pro may repair defects found inside its own pre-release loop;
+that does not make it a general existing-skill reviewer.
 
 ## From vibe prompting to skill engineering
 
@@ -191,23 +210,48 @@ For complex or previously unreliable skills, the process covers:
 Fresh evaluators receive raw artifacts and task-local context, not the expected answer or intended
 fix.
 
-## Real-world evaluation
+### 10. Release engineering
 
-Skill Creator Pro was tested against three independently developed skill repositories. The source
-repositories were treated as read-only test objects.
+When publication is requested, Creator Pro treats the release as part of the skill contract:
 
-| Repository | What the evaluation confirmed | What it found |
-|---|---|---|
-| [`immersive-motion-ui-skill`](https://github.com/Conradgui/immersive-motion-ui-skill) | Capability manifest, Core/Library fallback, evidence-status contract, and audit/redesign boundary were strong | Sixteen Node files used Windows-unsafe `new URL(..., import.meta.url).pathname` path conversion |
-| [`project-verifier-skill`](https://github.com/Conradgui/project-verifier-skill) | Four-stage disclosure, authorization envelope, preflight, and separate state dimensions were mature | The full suite was POSIX-first: `bash` and `python3` assumptions blocked broad execution on Windows |
-| [`Academic-Paper-Review-Skill`](https://github.com/Conradgui/Academic-Paper-Review-Skill) | Review/edit mode separation, immutable ledger, stable finding IDs, and output contracts were strong | One `short_description` was 65 characters; UTF-8 and unprivileged Windows symlink boundaries were exposed |
+- synchronize skill, folder, UI, repository, router, and installer identity;
+- separate the exact runtime artifact from human documentation and test workbenches;
+- preserve upstream licenses and mark modified derivative files;
+- keep one runtime source language and mirror human translations without adding new rules;
+- run structure, mechanics, behavior, documentation, license, and supported-platform CI gates;
+- create the remote only with authority, then wait for remote CI;
+- clone and install from the public remote, confirm only intended skills are discovered, and compare
+  installed identity with the source;
+- preserve an upstream/system skill when a renamed derivative must coexist with it.
 
-The tests also corrected Skill Creator Pro itself: YAML block scalars were added, negative-language
-warnings were aggregated, and Chinese context-pointer recognition was improved. A quality tool that
-cannot learn from real skills is only a style checker.
+The canonical workflow is [Skill Release Engineering](./skills/skill-creator-pro/references/release-engineering.md).
 
-See [Real-World Evaluation](./docs/REAL_WORLD_EVALUATION.md) for commands, evidence, limitations,
-and detailed findings.
+## Design studies from iterated real-world skills
+
+Three independently developed skill repositories were used as design studies while Creator Pro was
+built. The author confirms that their architecture emerged through repeated iteration rather than
+from a complete upfront plan. That makes their evolution—not incidental platform defects—the most
+valuable evidence.
+
+| Repository | Architecture that emerged | Quality control that became explicit | What Creator Pro learned |
+|---|---|---|---|
+| [`immersive-motion-ui-skill`](https://github.com/Conradgui/immersive-motion-ui-skill) | Capability graph, Core/optional-Library layering, and audit/redesign modes | Machine-validated manifest, explicit fallback, verifier ownership, and evidence-status tokens | Large modular skills need a checkable capability contract once prose routing stops scaling |
+| [`project-verifier-skill`](https://github.com/Conradgui/project-verifier-skill) | Four-stage control plane, authorization envelope, and separate state dimensions | Side-effect-free preflight, source-revision-bound approval, receipts, and claim eligibility | High-risk skills must not collapse progress, evidence outcome, execution scope, and permissible claims into one status |
+| [`Academic-Paper-Review-Skill`](https://github.com/Conradgui/Academic-Paper-Review-Skill) | Mode router, scientific/textual axes, executor/evaluator boundaries, and format-specific adapters | Immutable content ledger, stable finding IDs, exact status tokens, blind evaluation, and forward-test records | Skills that both judge and rewrite artifacts need explicit modes, protected invariants, and traceable rechecks |
+
+The shared lesson is evolutionary: sophisticated architecture often appears only after real failures
+make an invariant visible. Creator Pro therefore supports incremental construction and evidence gates;
+the future Skill Review will own reconstructing that evolution in an existing skill before proposing
+deletion or redesign.
+
+Portability findings—Windows file-URL conversion, POSIX-first runners, UTF-8 boundaries, and symlink
+privileges—remain useful secondary evidence, but they are not the architectural headline. The studies
+also corrected Creator Pro itself: YAML block scalars were added, repetitive negative-language
+warnings were aggregated, Chinese pointers were recognized, and fenced examples were excluded from
+live-link linting.
+
+See [Real-World Evaluation](./docs/REAL_WORLD_EVALUATION.md) for architecture, evolution, commands,
+secondary portability evidence, and limitations.
 
 ## Install
 
@@ -243,22 +287,23 @@ Create a new skill:
 Use $skill-creator-pro to turn this repeated workflow into a production-ready Codex skill.
 ```
 
-Audit an existing skill:
+Package and publish the new skill:
 
 ```text
-Use $skill-creator-pro to audit this skill's invocation, control flow, resources, validation, and
-forward-test coverage. Preserve intentional behavior.
+Use $skill-creator-pro to package the skill we just built as an installable public repository, run
+the release gates, publish it, and verify remote installation.
 ```
 
-Diagnose unreliable behavior:
+Deliberately rebuild an existing workflow as a new skill identity:
 
 ```text
-Use $skill-creator-pro to determine why this skill misfires or stops early, then implement and test
-the smallest behavior-changing fix.
+Use $skill-creator-pro to treat this existing workflow as source evidence for a new skill. Preserve
+named invariants, define a new behavior contract, and release it under a non-conflicting identity.
 ```
 
-The skill invokes implicitly for suitable create/update/audit/validation requests unless the active
-Codex configuration overrides that policy.
+For an in-place audit or improvement of an existing skill, use the planned Skill Review instead.
+Creator Pro invokes implicitly for suitable new-skill creation and first-release requests unless the
+active Codex configuration overrides that policy.
 
 ## Repository structure
 
@@ -271,13 +316,16 @@ skill-creator-pro/
 ├── docs/
 │   ├── REAL_WORLD_EVALUATION.md
 │   └── REAL_WORLD_EVALUATION.zh.md
+├── tests/
+│   └── test_validator_regressions.py
 └── skills/
     └── skill-creator-pro/
         ├── SKILL.md
         ├── agents/openai.yaml
         ├── references/
         │   ├── openai_yaml.md
-        │   └── predictable-skill-design.md
+        │   ├── predictable-skill-design.md
+        │   └── release-engineering.md
         └── scripts/
             ├── init_skill.py
             ├── generate_openai_yaml.py

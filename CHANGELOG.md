@@ -14,3 +14,9 @@ All notable changes to this project will be documented in this file.
 - Added cross-platform guidance and realistic forward-test coverage.
 - Calibrated the tooling against three public, independently developed skill repositories.
 - Added validator regression tests and excluded fenced examples from live-link and prose linting.
+- Added first-release engineering for identity, repository boundaries, attribution, CI, remote
+  installation, coexistence, and post-publication verification.
+- Narrowed product scope to the new-skill lifecycle; existing-skill diagnosis and improvement are
+  reserved for the planned Skill Review workflow.
+- Reframed the three real-world repositories as iterative architecture studies, with platform
+  findings reported as secondary evidence.
